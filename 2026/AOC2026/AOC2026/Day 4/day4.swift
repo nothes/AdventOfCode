@@ -14,7 +14,7 @@ func day4() {
     let barcodes: [String] = codes.map { substr in
         return String(substr)
     }
-//    part41(codes: barcodes)
+    part41(codes: barcodes)
     part42(code: codeBrick)
 }
 
