@@ -14,7 +14,8 @@ func day4() {
     let barcodes: [String] = codes.map { substr in
         return String(substr)
     }
-    part41(codes: barcodes)
+//    part41(codes: barcodes)
+    part42(code: codeBrick)
 }
 
 func part41(codes: [String]) {
@@ -25,40 +26,14 @@ func part41(codes: [String]) {
             char == "?"
         }
         let present = code.count - missing
-//        print("code \(code) has \(missing) missing entries and \(present) present entries.")
-
-        // special cases first:
-        if missing == 0 {
-            let firstLetter = code.first
-            // is there a repeat of this letter?
-            var possRepeatPoints: [String.Index] = []
-            for index in code.indices {
-                if code[index] == firstLetter  {
-                    possRepeatPoints.append(index)
-                }
-            }
-//            print("points: \(possRepeatPoints)")
-
-            // do the characters between the first two, match the next?
-            if possRepeatPoints.count > 1 {
-                for i in 1..<possRepeatPoints.count {
-                    let searchStr = code[possRepeatPoints[0]..<possRepeatPoints[i]]
-                    let repCount = Int((Double(code.count) / Double(searchStr.count)).rounded(.up))
-                    let testStr = String(repeating: String(searchStr), count: repCount)
-                    if code == testStr[testStr.startIndex..<testStr.index(testStr.startIndex, offsetBy: code.count)] {
-                        //                    valid repeat
-                        total += searchStr.count
-//                        print("found repeat \(searchStr)")
-                        break
-                    }
-                }
-            }
-        } else if present == 0 {
+        if present == 0 {
             // any fully random code caxn be satisfied with 1 color
             total += 1
+            print("code \(code) adding 1, total \(total)")
         } else if present == 1 {
             // a random code matching the single color works
             total += 1
+            print("code \(code) adding 1, total \(total)")
         } else {
             // check for the range between the first & last chars in thestring, is that it? - potentially too long
             // check if a smaller string will fit over it by setting in the colors it would overlap over the ?'s
@@ -77,14 +52,23 @@ func part41(codes: [String]) {
                     continue
                 }
 
-                var possNextCharIndex = code[code.index(after: index)..<code.endIndex].firstIndex(where: { char in
-                    char != "?"
-                })
+                // check for 1 repeating char
+                if fuzzyStringCompare(code, String(repeating: char, count: code.count), repeatLength: 1) {
+                    shortestSuccessfulLength = 1
+                    break
+                }
 
 
-                while let nextCharIndex = possNextCharIndex, nextCharIndex < code.endIndex {
-                    let endIndex = code.index(after: nextCharIndex)
+                var attemptedStrings: Set<String> = Set()
+                var possNextCharIndex = code.index(after: index)
+//                let nextCharIndex = possNextCharIndex
+                while possNextCharIndex < code.endIndex {
+                    let endIndex = code.index(after: possNextCharIndex)
                     var searchStr = String(code[index..<endIndex])
+                    if searchStr.count > shortestSuccessfulLength || attemptedStrings.contains(searchStr) {
+                        possNextCharIndex = code.index(after: possNextCharIndex)
+                        continue
+                    }
                     // normalize it to start at the right index
 //                    print("searchingFor \(searchStr)")
 
@@ -103,6 +87,7 @@ func part41(codes: [String]) {
                         possibleMatch.removeLast(normalizedSearchStr.count - repeatInfo.remainder)
                     }
 //                    print("possible match? \(possibleMatch)")
+
                     if fuzzyStringCompare(code, possibleMatch, repeatLength: normalizedSearchStr.count) {
                         if normalizedSearchStr.count < shortestSuccessfulLength {
                             shortestSuccessfulLength = normalizedSearchStr.count
@@ -111,15 +96,14 @@ func part41(codes: [String]) {
                         break
                     } else {
 //                        print("fail")
-                        possNextCharIndex = code[code.index(after: nextCharIndex)..<code.endIndex].firstIndex(where: { char in
-                            char != "?"
-                        })
-
+                        possNextCharIndex = code.index(after: possNextCharIndex)
                     }
+                    attemptedStrings.insert(searchStr)
+                    attemptedStrings.insert(normalizedSearchStr)
                 }
             }
-//            print("code \(code) adding: \(shortestSuccessfulLength)")
             total += shortestSuccessfulLength
+            print("code \(code) adding \(shortestSuccessfulLength), total \(total)")
         }
     }
     print("grand total: \(total)")
@@ -129,17 +113,17 @@ func part41(codes: [String]) {
         if firstStr.count != secondStr.count {
             return false
         }
-        print("comparing:")
-        print("\t\(firstStr)")
-        print("\t\(secondStr)")
+//        print("comparing:")
+//        print("\t\(firstStr)")
+//        print("\t\(secondStr)")
         // we will need to update secondStr to cope w/ ? reqs
         var str1Index = firstStr.startIndex
         var str2Index = secondStr.startIndex
         while str1Index < firstStr.endIndex && str2Index < secondStr.endIndex {
             let firstChar = firstStr[str1Index]
             let secondChar = secondStr[str2Index]
-            print("first: \(firstChar)")
-            print("second: \(secondChar)")
+//            print("first: \(firstChar)")
+//            print("second: \(secondChar)")
             if secondChar == "?" && firstChar != "?" {
                 var newSecondStr = secondStr
                 newSecondStr.replaceSubrange(str2Index..<secondStr.index(after: str2Index), with: String(firstChar))
@@ -156,9 +140,16 @@ func part41(codes: [String]) {
             str1Index = firstStr.index(after: str1Index)
             str2Index = secondStr.index(after: str2Index)
         }
-        print("they match! \(firstStr) and \(secondStr)")
+//        print("they match! \(firstStr) and \(secondStr)")
         return true
     }
 }
 
-// 9086 too high
+func part42(code: String) {
+    var singleCode = code
+    singleCode.removeAll { char in
+        char == "\n"
+    }
+
+    part41(codes: [singleCode])
+}
