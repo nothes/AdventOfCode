@@ -7,7 +7,7 @@
 
 import Foundation
 
-day5()
+day6()
 
 func readInput(forDay day: Int) -> String {
     let path = "/Users/rachael/Documents/AoC-remote/2026/AOC2026/AOC2026/Day \(day)/input.txt"
