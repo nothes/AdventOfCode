@@ -94,7 +94,7 @@ func part61(lights: [Int:Light]) {
     answer = answer.intersection(nodesXFarAway3)
     answer = answer.intersection(nodesXFarAway4)
     assert(answer.count == 1)
-    print(answer.first)
+    print(answer.first ?? "0")
 }
 
 
